@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zakat & Ramadan — calculateur transparent</title>
+<style>
+:root{--bg:#0f1720;--carte:#172331;--or:#d4af6a;--txt:#e9eef3;--mut:#9fb0c0;--ok:#7cc79a;--no:#e59a8c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--txt)}
+main{max-width:720px;margin:auto;padding:16px}h1{color:var(--or);font-size:1.5rem;margin:.2em 0}
+.carte{background:var(--carte);border-radius:14px;padding:16px;margin:14px 0}
+label{display:block;margin:8px 0 2px;color:var(--mut);font-size:.92rem}
+input[type=number]{width:100%;padding:10px;border-radius:10px;border:1px solid #2b3b4d;background:#0c131b;color:var(--txt);font-size:1rem}
+.ligne{display:grid;grid-template-columns:1fr 1fr;gap:10px}.chk{display:flex;gap:8px;align-items:flex-start;margin:10px 0;color:var(--txt)}
+select{padding:8px;border-radius:10px;background:#0c131b;color:var(--txt);border:1px solid #2b3b4d}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bloc{border:1px solid #2b3b4d;border-radius:12px;padding:12px}
+.mont{font-size:1.6rem;color:var(--or);font-weight:700}.due{color:var(--ok)}.pas{color:var(--no)}
+.petit{font-size:.85rem;color:var(--mut)}#rebours{font-size:1.3rem;color:var(--or)}a{color:var(--or)}
+</style></head><body><main>
+<h1>Zakat &amp; Ramadan</h1>
+<p class="petit">Calculateur gratuit, sans compte et sans envoi de données : tout reste sur votre appareil. Il montre les résultats selon les deux seuils (or et argent), avec les principaux points de divergence. Il ne remplace pas l'avis d'un savant.</p>
+
+<div class="carte"><div>Ramadan 1448 : <span id="rebours"></span></div>
+<div class="petit">Début estimé le lundi 8 février 2027 (calendrier FCNA), sous réserve de l'observation du croissant et de l'instance que vous suivez.</div></div>
+
+<div class="carte">
+<label>Prix du jour du gramme d'or pur, 24 carats (€)</label><input id="prixOr" type="number" min="0" step="0.01" inputmode="decimal">
+<label>Prix du jour du gramme d'argent pur (€)</label><input id="prixArgent" type="number" min="0" step="0.01" inputmode="decimal">
+<p class="petit">Indiquez les cours du jour de votre calcul (aucun prix n'est inventé ici).</p>
+<div class="ligne"><div><label>Épargne et liquidités (€)</label><input id="liquidites" type="number" min="0" step="0.01"></div>
+<div><label>Créances sur débiteur solvable (€) <span class="petit">— les créances difficiles sont traitées à part, voir sources</span></label><input id="creances" type="number" min="0" step="0.01"></div></div>
+<div class="ligne"><div><label>Or détenu, hors bijoux portés (g, poids réel)</label><input id="orG" type="number" min="0" step="0.01"></div>
+<div><label>Argent pur détenu, hors bijoux portés (g)</label><input id="argentG" type="number" min="0" step="0.01"></div></div>
+<div class="ligne"><div><label>Stock destiné à la vente (€, valeur de vente au jour du calcul, hors matériel)</label><input id="marchandises" type="number" min="0" step="0.01"></div>
+<div><label>Dettes exigibles (€) <span class="petit">— échéances dues, pas le capital futur intégral</span></label><input id="dettes" type="number" min="0" step="0.01"></div></div>
+<label class="chk"><input id="hawl" type="checkbox"> Je confirme que ces biens ont atteint le seuil depuis une année lunaire (hawl). <span class="petit">Le suivi peut varier selon la catégorie de bien et l'avis retenu ; les situations mixtes (une partie seulement des biens) ne sont pas modélisées.</span></label>
+<label class="chk"><input id="deduireDettes" type="checkbox"> Déduire les dettes exigibles (avis hanafite, sous conditions ; l'avis chaféite ne les déduit pas)</label>
+<label class="chk"><input id="inclureBijoux" type="checkbox"> Inclure les bijoux portés (avis hanafite ; les autres écoles les exemptent sous conditions)</label>
+<div class="ligne"><div><label>Bijoux en or portés (g)</label><input id="bijouxG" type="number" min="0" step="0.01"></div><div><label>Bijoux en argent portés (g)</label><input id="bijouxArgentG" type="number" min="0" step="0.01"></div></div>
+<label>Titre de l'or (carats, 24 = pur ; ex. 18)</label><input id="carats" type="number" min="1" max="24" step="1" value="24">
+<label>Convention de seuil</label><select id="convention"><option value="zatca">85 g d'or / 595 g d'argent (ZATCA)</option><option value="nzf">87,48 g / 612,36 g (NZF)</option></select>
+</div>
+
+<div class="carte"><div id="erreur" class="pas"></div><div class="petit">Estimation selon les hypothèses saisies — montant soumis : <b id="assiette">—</b></div>
+<div class="res">
+<div class="bloc"><div>Seuil selon l'<b>or</b></div><div class="petit" id="sOr"></div><div class="mont" id="zOr">—</div><div id="dOr"></div></div>
+<div class="bloc"><div>Seuil selon l'<b>argent</b></div><div class="petit" id="sArg"></div><div class="mont" id="zArg">—</div><div id="dArg"></div></div>
+</div>
+<p class="petit">Les deux métaux sont présentés comme deux scénarios de référence pour l'épargne dans ce modèle simplifié ; le choix du métal peut changer fortement le résultat : c'est une question de divergence entre savants. Taux appliqué : 2,5 % de l'ensemble du montant lorsque le seuil est atteint.</p></div>
+
+<div class="carte petit"><b>Points de divergence</b> : seuil or ou argent, déduction des dettes, bijoux portés, créances difficiles à recouvrer, passage sous le seuil en cours d'année. Ramadan n'est pas automatiquement la date d'échéance de votre zakat.<br>
+Sources : <a href="https://www.zatca.gov.sa/en/HelpCenter/guidelines/Documents/ZakatyManual.pdf">ZATCA</a> · <a href="https://nzf.org.uk/wp-content/uploads/2020/04/NZF_Understanding-Calculating-Zakat_Guide.pdf">NZF</a> · <a href="https://iifa-aifi.org/en/33188.html">Académie internationale du fiqh (créances)</a> · <a href="https://dar-alifta.org/ar/fatwa/details/15928">Dar al-Ifta (dettes)</a> · <a href="https://fiqhcouncil.org/calendar/">FCNA (Ramadan)</a></div>
+<p class="petit">EL WORK LAB — outil gratuit, sans publicité ni traceur.</p>
+</main>
+<script>
+// Calcul de la zakat al-mal — logique pure, sans réseau.
+// Sources vérifiées (M-005) : taux 2,5 % ; nisab 85 g d'or ou 595 g d'argent (ZATCA) ;
+// variante NZF 87,48 g / 612,36 g. Les divergences sont affichées, jamais tranchées.
+const TAUX = 0.025;
+const NISAB = {
+  zatca: { or: 85, argent: 595, nom: "ZATCA (85 g or / 595 g argent)" },
+  nzf: { or: 87.48, argent: 612.36, nom: "NZF (87,48 g or / 612,36 g argent)" },
+};
+const RAMADAN_1448 = "2027-02-08"; // estimation FCNA, à confirmer localement
+
+// Calculs en centimes entiers : évite les erreurs d'arrondi au seuil (M-006).
+const cts = (x) => Math.round(x * 100);
+const versEuros = (c) => c / 100;
+
+function nombre(nom, v) {
+  const n = v === "" || v === undefined || v === null ? 0 : Number(v);
+  if (!Number.isFinite(n) || n < 0) throw new Error(`Valeur invalide pour « ${nom} »`);
+  return n;
+}
+
+/**
+ * @returns pour chaque métal de référence : seuil (€), zakat due (€) ou 0.
+ */
+function calculer(e, convention = "zatca") {
+  const c = NISAB[convention];
+  if (!c) throw new Error("Convention inconnue");
+  const prixOr = nombre("prix du gramme d'or", e.prixOr);
+  const prixArgent = nombre("prix du gramme d'argent", e.prixArgent);
+  if (prixOr === 0 || prixArgent === 0) throw new Error("Saisissez le prix du jour de l'or et de l'argent");
+  const carats = e.carats === undefined || e.carats === "" ? 24 : nombre("titre de l'or (carats)", e.carats);
+  if (carats === 0 || carats > 24) throw new Error("Le titre de l'or doit être compris entre 1 et 24 carats");
+  const pur = carats / 24; // ex. 20 g à 18 carats = 15 g d'or pur
+  const bijouxOr = e.inclureBijoux ? nombre("bijoux en or portés (g)", e.bijouxG) * pur : 0;
+  const bijouxArgent = e.inclureBijoux ? nombre("bijoux en argent portés (g)", e.bijouxArgentG) : 0;
+  const actifs =
+    cts(nombre("liquidités", e.liquidites)) +
+    cts((nombre("or (g)", e.orG) * pur + bijouxOr) * prixOr) +
+    cts((nombre("argent (g)", e.argentG) + bijouxArgent) * prixArgent) +
+    cts(nombre("créances recouvrables", e.creances)) +
+    cts(nombre("marchandises", e.marchandises));
+  const dettes = e.deduireDettes ? cts(nombre("dettes exigibles", e.dettes)) : 0;
+  const assiette = Math.max(0, actifs - dettes);
+  const res = { assiette: versEuros(assiette), hawl: e.hawl === true, convention: c.nom };
+  for (const metal of ["or", "argent"]) {
+    const seuil = cts(c[metal] * (metal === "or" ? prixOr : prixArgent));
+    const due = res.hawl && assiette >= seuil;
+    res[metal] = { seuil: versEuros(seuil), due, zakat: due ? versEuros(Math.round(assiette * TAUX)) : 0 };
+  }
+  return res;
+}
+
+function joursAvantRamadan(aujourdhui = new Date()) {
+  const cible = new Date(RAMADAN_1448 + "T00:00:00");
+  const j = Math.ceil((cible - aujourdhui) / 86400000);
+  return Math.max(0, j);
+}
+
+const ids=["prixOr","prixArgent","liquidites","creances","orG","argentG","marchandises","dettes","bijouxG","bijouxArgentG","carats"];
+const eur=v=>v.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+function maj(){const e={};ids.forEach(i=>e[i]=document.getElementById(i).value);
+["hawl","deduireDettes","inclureBijoux"].forEach(i=>e[i]=document.getElementById(i).checked);
+const err=document.getElementById("erreur");err.textContent="";
+try{const r=calculer(e,document.getElementById("convention").value);
+document.getElementById("assiette").textContent=eur(r.assiette);
+for(const[m,s,z,d]of[["or","sOr","zOr","dOr"],["argent","sArg","zArg","dArg"]]){
+document.getElementById(s).textContent="Seuil : "+eur(r[m].seuil);
+document.getElementById(z).textContent=eur(r[m].zakat);
+const el=document.getElementById(d);el.className=r[m].due?"due":"pas";
+el.textContent=r[m].due?"Zakat due":(r.hawl?"Sous le seuil : pas de zakat due":"Hawl non atteint : pas encore due");}}
+catch(x){err.textContent=x.message;["assiette","sOr","sArg","dOr","dArg"].forEach(i=>document.getElementById(i).textContent="");["zOr","zArg"].forEach(i=>document.getElementById(i).textContent="—");}}
+document.querySelectorAll("input,select").forEach(x=>x.addEventListener("input",maj));
+document.getElementById("rebours").textContent=joursAvantRamadan()+" jours";maj();
+</script></body></html>
